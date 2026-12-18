@@ -74,16 +74,15 @@ ENV npm_config_audit=false \
     npm_config_fund=false
 
 # For any user in group 0 and any HOME; without download caches, Go, which
-# built hooks don't need, and Node.js's C headers. Fetching the hooks from
-# GitHub gets a second try, as one of the many fetches fails now and then.
+# built hooks don't need, and Node.js's C headers
 FROM ${STACK} AS hooks
 
 ENV PREK_HOME=/opt/prek
 COPY hooks/pre-commit-config.yaml /usr/local/share/debian-build/.pre-commit-config.yaml
 RUN cd /usr/local/share/debian-build \
  && git init -q \
- && { prek autoupdate || { sleep 30 && prek autoupdate; }; } \
- && { prek install-hooks || { sleep 30 && prek install-hooks; }; } \
+ && prek autoupdate \
+ && prek install-hooks \
  && rm -rf .git /root/.cache /root/.npm /root/go "$PREK_HOME/cache" \
   "$PREK_HOME/scratch" "$PREK_HOME/prek.log" "$PREK_HOME/tools/go" \
   "$PREK_HOME"/tools/node/*/include \
