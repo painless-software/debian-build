@@ -1,0 +1,5 @@
+[general]
+ignore=B6
+
+[title-match-regex]
+regex=^[A-Z]
