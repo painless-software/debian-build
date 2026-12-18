@@ -18,8 +18,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        stack: [django]
-        debian: [bookworm, bookworm-slim, trixie, trixie-slim]
+        stack: [django, php]
+        debian: [trixie, trixie-slim]
+        # Bookworm's PHP 8.2 is too old for the PHP image
+        include:
+        - {stack: django, debian: bookworm}
+        - {stack: django, debian: bookworm-slim}
     env:
       STACK: ${{ matrix.stack }}
       DEBIAN: ${{ matrix.debian }}
