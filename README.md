@@ -20,8 +20,8 @@ All images have Git, build tools, Python with [uv][uv], [just][just] and
 
 ## Tags
 
-- **`bookworm`, `trixie`** (PHP: `trixie` only), each also **`-slim`**, Debian's
-  slim image, about 100 MB smaller.
+- **`bookworm`, `trixie`**, each also **`-slim`**, Debian's slim image, about
+  100 MB smaller (without documentation, man pages and translations).
 - **`-hooks`**: with the environments of the hooks in
   [`hooks/pre-commit-config.yaml`](hooks/pre-commit-config.yaml), for lint
   jobs. prek uses them for the revisions a project pins, and installs others.
