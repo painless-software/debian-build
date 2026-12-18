@@ -1,0 +1,34 @@
+# Pre-commit configuration for prek, https://prek.j178.dev/
+---
+default_install_hook_types: [commit-msg, pre-commit]
+default_stages: [pre-commit]
+repos:
+- repo: https://github.com/pre-commit/pre-commit-hooks
+  rev: v6.0.0
+  hooks:
+  - id: check-added-large-files
+  - id: check-merge-conflict
+  - id: end-of-file-fixer
+  - id: trailing-whitespace
+- repo: https://github.com/python-jsonschema/check-jsonschema
+  rev: 0.40.0
+  hooks:
+  - id: check-github-workflows
+- repo: https://github.com/adrienverge/yamllint
+  rev: v1.38.0
+  hooks:
+  - id: yamllint
+- repo: https://github.com/jorisroovers/gitlint
+  rev: v0.19.1
+  hooks:
+  - id: gitlint
+- repo: local
+  hooks:
+  - id: no-ai-coauthor
+    name: Refuse AI attribution in commit message
+    language: system
+    stages: [commit-msg]
+    entry: >-
+      sh -c 'ai=$(git interpret-trailers --parse "$1" | grep -iE
+      "^(co-authored-by:.*@(anthropic|openai|cursor)\.com|made-with: cursor)")
+      || exit 0; echo "No AI attribution in commits, remove: $ai"; exit 1' --
