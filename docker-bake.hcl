@@ -15,7 +15,7 @@ variable "DEBIAN" {
 }
 
 group "default" {
-  targets = ["stack", "hooks"]
+  targets = ["stack", "hooks", "browser"]
 }
 
 target "image" {
@@ -39,4 +39,10 @@ target "hooks" {
   inherits = ["image"]
   target = "hooks"
   tags = ["${REGISTRY}/debian-build-${STACK}:${DEBIAN}-hooks"]
+}
+
+target "browser" {
+  inherits = ["image"]
+  target = "browser"
+  tags = ["${REGISTRY}/debian-build-${STACK}:${DEBIAN}-browser"]
 }

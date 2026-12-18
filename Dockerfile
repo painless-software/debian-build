@@ -1,4 +1,4 @@
-# Build images: a stack (django, php) and its variants (hooks), built
+# Build images: a stack (django, php) and its variants (hooks, browser), built
 # together by docker-bake.hcl
 ARG DEBIAN_TAG=trixie
 ARG STACK=django
@@ -73,3 +73,12 @@ RUN cd /usr/local/share/debian-build \
   "$PREK_HOME"/tools/node/*/include \
  && chgrp -R 0 "$PREK_HOME" \
  && chmod -R g=u "$PREK_HOME"
+
+# Playwright's headless Chromium, where Playwright looks for it
+FROM ${STACK} AS browser
+
+ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
+RUN uvx --no-cache --from playwright playwright install --with-deps --only-shell chromium \
+ && rm -rf /var/lib/apt/lists/* \
+ && chgrp -R 0 "$PLAYWRIGHT_BROWSERS_PATH" \
+ && chmod -R g=u "$PLAYWRIGHT_BROWSERS_PATH"
