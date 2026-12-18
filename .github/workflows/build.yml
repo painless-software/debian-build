@@ -56,4 +56,5 @@ jobs:
       uses: docker/bake-action@v7.5.0
       with:
         source: .
-        push: true
+        set: |
+          *.output=type=image,push=true,compression=zstd,compression-level=19,force-compression=true

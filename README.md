@@ -2,7 +2,7 @@
 
 Debian build images for CI jobs, with common tools preinstalled. They work
 out of the box on GitHub Actions, GitLab CI and locally, as any user. They
-are rebuilt daily.
+are rebuilt daily, and compressed with [zstd][zstd] (Docker 23 or newer).
 
 ```sh
 docker pull ghcr.io/painless-software/debian-build-django:trixie-slim
@@ -41,3 +41,4 @@ tests/image.sh ghcr.io/painless-software/debian-build-django:trixie-slim-hooks
 [prek]: https://prek.j178.dev/
 [tox]: https://tox.wiki/
 [uv]: https://docs.astral.sh/uv/
+[zstd]: https://facebook.github.io/zstd/
