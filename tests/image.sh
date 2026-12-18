@@ -1,0 +1,29 @@
+#!/bin/sh
+# Checks an image: tests/image.sh <image>
+# Tools work for any user; -hooks run offline.
+set -eu
+
+image=$1
+
+echo "Tools, as a user with no account"
+docker run --rm --user 12345:0 "$image" sh -c \
+  'git --version && uv --version && prek --version'
+
+# The hooks on tests/project, whose files they all accept
+# shellcheck disable=SC2016
+hooks='cp -r /project /tmp/project \
+  && cp /usr/local/share/debian-build/.pre-commit-config.yaml /tmp/project \
+  && cd /tmp/project \
+  && git init -q \
+  && git add -A \
+  && prek install-hooks \
+  && prek run --files $(git ls-files | grep -v pre-commit-config)'
+
+if docker run --rm "$image" test -f /usr/local/share/debian-build/.pre-commit-config.yaml; then
+  for user in '' '--env HOME=/github/home' '--user 12345:0'; do
+    echo "Hooks, offline, ${user:-as root}"
+    # shellcheck disable=SC2086
+    docker run --rm --network none $user --volume "$PWD/tests/project:/project:ro" \
+      "$image" sh -c "$hooks"
+  done
+fi

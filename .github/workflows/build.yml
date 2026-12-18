@@ -18,9 +18,28 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        tag: [bookworm, bookworm-slim, trixie, trixie-slim]
+        stack: [django]
+        debian: [bookworm, bookworm-slim, trixie, trixie-slim]
+    env:
+      STACK: ${{ matrix.stack }}
+      DEBIAN: ${{ matrix.debian }}
     steps:
     - uses: actions/checkout@v7.0.1
+    - name: Name registry
+      env:
+        OWNER: ${{ github.repository_owner }}
+      run: echo "REGISTRY=ghcr.io/${OWNER,,}" >> "$GITHUB_ENV"
+    - uses: docker/setup-buildx-action@v4.4.1
+    - name: Build
+      uses: docker/bake-action@v7.5.0
+      with:
+        source: .
+        load: true
+    - name: Test
+      run: |
+        for image in $(docker buildx bake --print | jq -r '.target[].tags[]'); do
+          tests/image.sh "$image"
+        done
     - name: Log in to GitHub Container Registry
       if: github.ref == 'refs/heads/main'
       uses: docker/login-action@v4.8.0
@@ -28,15 +47,9 @@ jobs:
         registry: ghcr.io
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
-    - name: Set image name
-      id: image
-      env:
-        OWNER: ${{ github.repository_owner }}
-      run: echo "name=ghcr.io/${OWNER,,}/debian-build-django" >> "$GITHUB_OUTPUT"
-    - name: Build and push
-      uses: docker/build-push-action@v7.4.0
+    - name: Push
+      if: github.ref == 'refs/heads/main'
+      uses: docker/bake-action@v7.5.0
       with:
-        context: .
-        push: ${{ github.ref == 'refs/heads/main' }}
-        build-args: DEBIAN_TAG=${{ matrix.tag }}
-        tags: ${{ steps.image.outputs.name }}:${{ matrix.tag }}
+        source: .
+        push: true
