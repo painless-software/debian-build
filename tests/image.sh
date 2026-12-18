@@ -1,6 +1,6 @@
 #!/bin/sh
 # Checks an image: tests/image.sh <image>
-# Tools work for any user; -hooks run offline.
+# Tools work for any user; -hooks run offline; -browser opens a page.
 set -eu
 
 image=$1
@@ -26,4 +26,17 @@ if docker run --rm "$image" test -f /usr/local/share/debian-build/.pre-commit-co
     docker run --rm --network none $user --volume "$PWD/tests/project:/project:ro" \
       "$image" sh -c "$hooks"
   done
+fi
+
+if docker run --rm "$image" sh -c 'test -n "${PLAYWRIGHT_BROWSERS_PATH:-}"'; then
+  version=$(docker run --rm "$image" sh -c 'ls "$PLAYWRIGHT_BROWSERS_PATH"')
+  echo "Chromium, as a user with no account ($version)"
+  docker run --rm --user 12345:0 --env HOME=/tmp "$image" sh -c '
+    uv run --quiet --no-project --with playwright python -c "
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+    page = p.chromium.launch().new_page()
+    page.set_content(\"<p>ok</p>\")
+    print(page.text_content(\"p\"))
+"'
 fi

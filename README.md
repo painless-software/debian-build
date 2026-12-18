@@ -25,6 +25,8 @@ All images have Git, build tools, Python with [uv][uv], [just][just] and
 - **`-hooks`**: with the environments of the hooks in
   [`hooks/pre-commit-config.yaml`](hooks/pre-commit-config.yaml), for lint
   jobs. prek uses them for the revisions a project pins, and installs others.
+- **`-browser`**: with Playwright's Chromium, for browser tests.
+  `playwright install --with-deps --only-shell chromium` finds it.
 
 ## Development
 
