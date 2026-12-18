@@ -21,6 +21,9 @@ jobs:
         stack:
         - django
         - php
+        - node22
+        - node24
+        - node26
         debian:
         - bookworm
         - bookworm-slim

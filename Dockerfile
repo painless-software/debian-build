@@ -1,7 +1,10 @@
-# Build images: a stack (django, php) and its variants (hooks, browser), built
-# together by docker-bake.hcl
+# Build images: a stack (django, php, node) and its variants (hooks, browser),
+# built together by docker-bake.hcl
 ARG DEBIAN_TAG=trixie
+ARG NODE=24
 ARG STACK=django
+
+FROM node:${NODE}-${DEBIAN_TAG} AS nodejs
 
 FROM debian:${DEBIAN_TAG} AS base
 
@@ -57,6 +60,14 @@ RUN apt-get update -qq \
 
 # As Composer's documentation recommends
 COPY --from=composer/composer:2-bin /composer /usr/local/bin/composer
+
+FROM base AS node
+
+# Node.js and npm from Node's official image
+COPY --from=nodejs /usr/local/bin/node /usr/local/bin/
+COPY --from=nodejs /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/npm
+RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
+ && ln -s ../lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx
 
 # For any user in group 0 and any HOME; without download caches, Go, which
 # built hooks don't need, and Node.js's C headers

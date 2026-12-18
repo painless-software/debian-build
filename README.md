@@ -17,6 +17,9 @@ All images have Git, build tools, Python with [uv][uv], [just][just] and
   Redis, gettext, [tox][tox], [coverage][coverage].
 - **`ghcr.io/painless-software/debian-build-php`**: Debian's PHP with pcov,
   SQLite and common extensions, [Composer][composer].
+- **`ghcr.io/painless-software/debian-build-node22`**, **`-node24`**,
+  **`-node26`**: [Node.js][node] of that major version with npm, from Node's
+  official image.
 
 ## Tags
 
@@ -32,12 +35,14 @@ All images have Git, build tools, Python with [uv][uv], [just][just] and
 
 ```sh
 STACK=django DEBIAN=trixie-slim docker buildx bake --load
+STACK=node24 DEBIAN=trixie-slim docker buildx bake --load
 tests/image.sh ghcr.io/painless-software/debian-build-django:trixie-slim-hooks
 ```
 
 [composer]: https://getcomposer.org/
 [coverage]: https://coverage.readthedocs.io/
 [just]: https://just.systems/
+[node]: https://nodejs.org/
 [prek]: https://prek.j178.dev/
 [tox]: https://tox.wiki/
 [uv]: https://docs.astral.sh/uv/
