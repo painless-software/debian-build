@@ -1,4 +1,4 @@
-# Build images: a stack (django) and its variants (hooks), built
+# Build images: a stack (django, php) and its variants (hooks), built
 # together by docker-bake.hcl
 ARG DEBIAN_TAG=trixie
 ARG STACK=django
@@ -40,6 +40,23 @@ RUN apt-get update -qq \
 RUN pip install --quiet --no-cache-dir \
   'coverage[toml]' \
   tox
+
+FROM base AS php
+
+RUN apt-get update -qq \
+ && apt-get install -y -qq --no-install-recommends \
+  php-cli \
+  php-curl \
+  php-mbstring \
+  php-pcov \
+  php-sqlite3 \
+  php-xml \
+  php-zip \
+  unzip \
+ && rm -rf /var/lib/apt/lists/*
+
+# As Composer's documentation recommends
+COPY --from=composer/composer:2-bin /composer /usr/local/bin/composer
 
 # For any user in group 0 and any HOME; without download caches, Go, which
 # built hooks don't need, and Node.js's C headers

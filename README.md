@@ -15,10 +15,12 @@ All images have Git, build tools, Python with [uv][uv], [just][just] and
 
 - **`ghcr.io/painless-software/debian-build-django`**: PostgreSQL client,
   Redis, gettext, [tox][tox], [coverage][coverage].
+- **`ghcr.io/painless-software/debian-build-php`**: Debian's PHP with pcov,
+  SQLite and common extensions, [Composer][composer].
 
 ## Tags
 
-- **`bookworm`, `trixie`**, each also **`-slim`**, Debian's
+- **`bookworm`, `trixie`** (PHP: `trixie` only), each also **`-slim`**, Debian's
   slim image, about 100 MB smaller.
 - **`-hooks`**: with the environments of the hooks in
   [`hooks/pre-commit-config.yaml`](hooks/pre-commit-config.yaml), for lint
@@ -31,6 +33,7 @@ STACK=django DEBIAN=trixie-slim docker buildx bake --load
 tests/image.sh ghcr.io/painless-software/debian-build-django:trixie-slim-hooks
 ```
 
+[composer]: https://getcomposer.org/
 [coverage]: https://coverage.readthedocs.io/
 [just]: https://just.systems/
 [prek]: https://prek.j178.dev/
