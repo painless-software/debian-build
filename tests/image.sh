@@ -9,6 +9,12 @@ echo "Tools, as a user with no account"
 docker run --rm --user 12345:0 "$image" sh -c \
   'git --version && uv --version && just --version && prek --version'
 
+if docker run --rm "$image" sh -c 'command -v node' >/dev/null; then
+  echo "Node.js and npm, as a user with no account"
+  docker run --rm --user 12345:0 "$image" sh -c \
+    'node --version && npm --version && npx --version'
+fi
+
 # The hooks on tests/project, whose files they all accept
 # shellcheck disable=SC2016
 hooks='cp -r /project /tmp/project \
@@ -39,4 +45,18 @@ with sync_playwright() as p:
     page.set_content(\"<p>ok</p>\")
     print(page.text_content(\"p\"))
 "'
+  if docker run --rm "$image" sh -c 'command -v node' >/dev/null; then
+    echo "Chromium with Node's Playwright, as a user with no account"
+    docker run --rm --user 12345:0 --env HOME=/tmp --workdir /tmp "$image" sh -c '
+      npm install --silent --no-save playwright && node -e "
+const { chromium } = require(\"playwright\");
+(async () => {
+  const browser = await chromium.launch();
+  const page = await browser.newPage();
+  await page.setContent(\"<p>ok</p>\");
+  console.log(await page.textContent(\"p\"));
+  await browser.close();
+})();
+"'
+  fi
 fi
