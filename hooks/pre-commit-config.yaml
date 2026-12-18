@@ -1,0 +1,44 @@
+# Hooks whose environments the -hooks images provide, updated to their latest
+# releases on each build. No leading dot, so that prek doesn't run it here.
+---
+repos:
+- repo: https://github.com/pre-commit/pre-commit-hooks
+  rev: v6.0.0
+  hooks:
+  - id: check-yaml
+- repo: https://github.com/python-jsonschema/check-jsonschema
+  rev: 0.40.0
+  hooks:
+  - id: check-gitlab-ci
+- repo: https://github.com/adrienverge/yamllint
+  rev: v1.38.0
+  hooks:
+  - id: yamllint
+- repo: https://github.com/jorisroovers/gitlint
+  rev: v0.19.1
+  hooks:
+  - id: gitlint
+- repo: https://github.com/astral-sh/ruff-pre-commit
+  rev: v0.17.7
+  hooks:
+  - id: ruff-check
+- repo: https://github.com/djlint/djLint
+  rev: v1.50.4
+  hooks:
+  - id: djlint
+- repo: https://github.com/DavidAnson/markdownlint-cli2
+  rev: v0.24.2
+  hooks:
+  - id: markdownlint-cli2
+- repo: https://github.com/nvuillam/markdown-table-formatter
+  rev: v2.1.0
+  hooks:
+  - id: markdown-table-formatter
+- repo: https://github.com/biomejs/pre-commit
+  rev: v2.6.11
+  hooks:
+  - id: biome-check
+- repo: https://github.com/gitleaks/gitleaks
+  rev: v8.30.1
+  hooks:
+  - id: gitleaks

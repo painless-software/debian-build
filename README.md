@@ -1,19 +1,38 @@
-# debian-build-django
-Debian build image for Django projects. Comes with common software preinstalled to speed up CI jobs.
+# debian-build
 
-The images are rebuilt daily, and whenever changes are merged into `main`.
-They are published to GitHub Container Registry:
+Debian build images for CI jobs, with common tools preinstalled. They work
+out of the box on GitHub Actions, GitLab CI and locally, as any user. They
+are rebuilt daily.
 
 ```sh
-docker pull ghcr.io/painless-software/debian-build-django:bookworm
-docker pull ghcr.io/painless-software/debian-build-django:bookworm-slim
-docker pull ghcr.io/painless-software/debian-build-django:trixie
 docker pull ghcr.io/painless-software/debian-build-django:trixie-slim
 ```
 
-The `bookworm` and `trixie` tags track the latest builds for Debian 12 and
-Debian 13, respectively.
+## Images
 
-The `-slim` tags are built on Debian's slim base images. They contain the
-same software, but leave out documentation, man pages and translated program
-messages, which makes them about 100 MB smaller.
+All images have Git, build tools, Python with [uv][uv], [just][just] and
+[prek][prek].
+
+- **`ghcr.io/painless-software/debian-build-django`**: PostgreSQL client,
+  Redis, gettext, [tox][tox], [coverage][coverage].
+
+## Tags
+
+- **`bookworm`, `trixie`**, each also **`-slim`**, Debian's
+  slim image, about 100 MB smaller.
+- **`-hooks`**: with the environments of the hooks in
+  [`hooks/pre-commit-config.yaml`](hooks/pre-commit-config.yaml), for lint
+  jobs. prek uses them for the revisions a project pins, and installs others.
+
+## Development
+
+```sh
+STACK=django DEBIAN=trixie-slim docker buildx bake --load
+tests/image.sh ghcr.io/painless-software/debian-build-django:trixie-slim-hooks
+```
+
+[coverage]: https://coverage.readthedocs.io/
+[just]: https://just.systems/
+[prek]: https://prek.j178.dev/
+[tox]: https://tox.wiki/
+[uv]: https://docs.astral.sh/uv/

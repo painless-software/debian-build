@@ -1,27 +1,57 @@
-ARG DEBIAN_TAG=bookworm
-FROM debian:${DEBIAN_TAG}
+# Build images: a stack (django) and its variants (hooks), built
+# together by docker-bake.hcl
+ARG DEBIAN_TAG=trixie
+ARG STACK=django
+
+FROM debian:${DEBIAN_TAG} AS base
 
 RUN apt-get update -qq \
  && apt-get install -y -qq --no-install-recommends \
   build-essential \
   ca-certificates \
-  gettext \
+  curl \
   git \
   gnupg \
-  libatomic1 \
-  libpq-dev \
   openssh-client \
-  postgresql-client \
   python3-dev \
   python3-venv \
+ && rm -rf /var/lib/apt/lists/*
+
+# As uv's documentation recommends
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /usr/local/bin/
+
+RUN python3 -m venv /opt/venv \
+ && /opt/venv/bin/pip install --quiet --no-cache-dir prek
+ENV PATH=/opt/venv/bin:$PATH
+
+FROM base AS django
+
+RUN apt-get update -qq \
+ && apt-get install -y -qq --no-install-recommends \
+  gettext \
+  libatomic1 \
+  libpq-dev \
+  postgresql-client \
   redis-server \
   redis-tools \
  && rm -rf /var/lib/apt/lists/*
 
-RUN python3 -m venv /opt/venv \
- && /opt/venv/bin/pip install --quiet --no-cache-dir \
+RUN pip install --quiet --no-cache-dir \
   'coverage[toml]' \
-  prek \
   tox
 
-ENV PATH=/opt/venv/bin:$PATH
+# For any user in group 0 and any HOME; without download caches, Go, which
+# built hooks don't need, and Node.js's C headers
+FROM ${STACK} AS hooks
+
+ENV PREK_HOME=/opt/prek
+COPY hooks/pre-commit-config.yaml /usr/local/share/debian-build/.pre-commit-config.yaml
+RUN cd /usr/local/share/debian-build \
+ && git init -q \
+ && prek autoupdate \
+ && prek install-hooks \
+ && rm -rf .git /root/.cache /root/.npm /root/go "$PREK_HOME/cache" \
+  "$PREK_HOME/scratch" "$PREK_HOME/prek.log" "$PREK_HOME/tools/go" \
+  "$PREK_HOME"/tools/node/*/include \
+ && chgrp -R 0 "$PREK_HOME" \
+ && chmod -R g=u "$PREK_HOME"
