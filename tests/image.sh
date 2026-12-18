@@ -7,7 +7,7 @@ image=$1
 
 echo "Tools, as a user with no account"
 docker run --rm --user 12345:0 "$image" sh -c \
-  'git --version && uv --version && prek --version'
+  'git --version && uv --version && just --version && prek --version'
 
 # The hooks on tests/project, whose files they all accept
 # shellcheck disable=SC2016

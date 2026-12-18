@@ -20,8 +20,9 @@ RUN apt-get update -qq \
 # As uv's documentation recommends
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /usr/local/bin/
 
+# just from PyPI: Debian has none for bookworm, an older one for trixie
 RUN python3 -m venv /opt/venv \
- && /opt/venv/bin/pip install --quiet --no-cache-dir prek
+ && /opt/venv/bin/pip install --quiet --no-cache-dir prek rust-just
 ENV PATH=/opt/venv/bin:$PATH
 
 FROM base AS django
