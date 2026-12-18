@@ -19,7 +19,7 @@ All images have Git, build tools, Python with [uv][uv], [just][just] and
   SQLite and common extensions, [Composer][composer].
 - **`ghcr.io/painless-software/debian-build-node22`**, **`-node24`**,
   **`-node26`**: [Node.js][node] of that major version with npm, from Node's
-  official image.
+  official image. npm neither audits during installs nor asks for funding.
 
 ## Tags
 

@@ -69,6 +69,10 @@ COPY --from=nodejs /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/n
 RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
  && ln -s ../lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx
 
+# Silent during installs: CI jobs run `npm audit` on their own
+ENV npm_config_audit=false \
+    npm_config_fund=false
+
 # For any user in group 0 and any HOME; without download caches, Go, which
 # built hooks don't need, and Node.js's C headers. Fetching the hooks from
 # GitHub gets a second try, as one of the many fetches fails now and then.
