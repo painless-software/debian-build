@@ -29,7 +29,9 @@ All images have Git, build tools, Python with [uv][uv], [just][just] and
   [`hooks/pre-commit-config.yaml`](hooks/pre-commit-config.yaml), for lint
   jobs. prek uses them for the revisions a project pins, and installs others.
 - **`-browser`**: with Playwright's Chromium, for browser tests.
-  `playwright install --with-deps --only-shell chromium` finds it.
+  `playwright install --with-deps --only-shell chromium` finds it, and other
+  tools, such as Lighthouse, at `$CHROME_PATH`. The Node.js images also have
+  [Lighthouse CI][lhci] (`lhci`).
 
 ## Development
 
@@ -42,6 +44,7 @@ tests/image.sh ghcr.io/painless-software/debian-build-django:trixie-slim-hooks
 [composer]: https://getcomposer.org/
 [coverage]: https://coverage.readthedocs.io/
 [just]: https://just.systems/
+[lhci]: https://github.com/GoogleChrome/lighthouse-ci
 [node]: https://nodejs.org/
 [prek]: https://prek.j178.dev/
 [tox]: https://tox.wiki/

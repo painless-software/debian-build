@@ -36,6 +36,12 @@ fi
 
 if docker run --rm "$image" sh -c 'test -n "${PLAYWRIGHT_BROWSERS_PATH:-}"'; then
   version=$(docker run --rm "$image" sh -c 'ls "$PLAYWRIGHT_BROWSERS_PATH"')
+  echo "Chromium at \$CHROME_PATH, as a user with no account"
+  docker run --rm --user 12345:0 "$image" sh -c '"$CHROME_PATH" --version'
+  if docker run --rm "$image" sh -c 'command -v node' >/dev/null; then
+    echo "Lighthouse CI, as a user with no account"
+    docker run --rm --user 12345:0 --env HOME=/tmp "$image" lhci --version
+  fi
   echo "Chromium, as a user with no account ($version)"
   docker run --rm --user 12345:0 --env HOME=/tmp "$image" sh -c '
     uv run --quiet --no-project --with playwright python -c "

@@ -86,11 +86,18 @@ RUN cd /usr/local/share/debian-build \
  && chgrp -R 0 "$PREK_HOME" \
  && chmod -R g=u "$PREK_HOME"
 
-# Playwright's headless Chromium, where Playwright looks for it
+# Playwright's headless Chromium, where Playwright looks for it, and at a path
+# without its build number for other tools, such as Lighthouse (CHROME_PATH)
 FROM ${STACK} AS browser
 
-ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
+ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
+    CHROME_PATH=/usr/local/bin/chrome-headless-shell
 RUN uvx --no-cache --from playwright playwright install --with-deps --only-shell chromium \
+ && ln -s "$(find "$PLAYWRIGHT_BROWSERS_PATH" -type f -name chrome-headless-shell)" "$CHROME_PATH" \
  && rm -rf /var/lib/apt/lists/* \
  && chgrp -R 0 "$PLAYWRIGHT_BROWSERS_PATH" \
  && chmod -R g=u "$PLAYWRIGHT_BROWSERS_PATH"
+
+# Lighthouse CI, where there is Node.js
+RUN if command -v npm >/dev/null; then \
+  npm install --global @lhci/cli && npm cache clean --force; fi
