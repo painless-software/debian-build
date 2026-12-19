@@ -50,29 +50,24 @@ out documentation, man pages and translations.
 
 Each image also comes as a variant, with tools for one kind of job.
 
-| `django` |  `php`   | `node22`<br>`node24`<br>`node26` | Added by the variant                                                            |
-|:--------:|:--------:|:--------:|---------------------------------------------------------------------------------|
-|    ✓     |    ✓     |    ✓     | `-hooks`: [common pre-commit hooks](hooks/pre-commit-config.yaml), preinstalled |
-|    ✓     |    ✓     |    ✓     | `-browser`: [Playwright][playwright]'s Chromium                                 |
-|          |          |    ✓     | `-browser`: [Lighthouse CI][lhci] (`lhci`)                                      |
-
-- `-hooks`, for lint jobs: prek uses the preinstalled hooks if your project
-  pins the same revisions, and downloads any others.
-- `-browser`, for browser tests: `playwright install --with-deps --only-shell
-  chromium` finds the preinstalled Chromium, other tools find it at
-  `$CHROME_PATH`.
+| Variant    | `django` |  `php`   | `node22`<br>`node24`<br>`node26` | Additionally installed software                                                                                                  |
+|------------|:--------:|:--------:|:--------:|----------------------------------------------------------------------------------------------------------------------------------|
+| `hooks`    |    ✓     |    ✓     |    ✓     | [Common pre-commit hooks](hooks/pre-commit-config.yaml) for lint jobs; prek uses them where your project pins the same revisions |
+| `browser`  |    ✓     |    ✓     |    ✓     | [Playwright][playwright]'s Chromium for browser tests; `playwright install` finds it, other tools at `$CHROME_PATH`              |
+| `browser`  |          |          |    ✓     | [Lighthouse CI][lhci] (`lhci`)                                                                                                   |
 
 ## Sizes
 
-The chart shows the current sizes of each image when downloaded (e.g. for
-CI).
+The chart shows the current sizes of each image when downloaded, e.g. by a
+CI runner.
 
 ![Download sizes of the images in MB, by stack, Debian release and variant, -slim and not](https://raw.githubusercontent.com/painless-software/debian-build/sizes/sizes.svg)
 
-- An image without `-hooks` or `-browser` is about 190 to 260 MB.
+An image without a variant is about 220 to 260 MB. From there:
+
+- `-slim` makes an image about 35 to 45 MB smaller.
 - `-hooks` adds about 90 to 130 MB.
 - `-browser` adds about 200 to 230 MB.
-- `-slim` makes an image about 35 to 45 MB smaller.
 
 ## Development
 
