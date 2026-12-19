@@ -10,29 +10,46 @@ docker pull ghcr.io/painless-software/debian-build-django:trixie-slim
 
 ## Images
 
-All images have Git, build tools, Python with [uv][uv], [just][just] and
-[prek][prek].
+`ghcr.io/painless-software/debian-build-<stack>:<tag>`
 
-- **`ghcr.io/painless-software/debian-build-django`**: PostgreSQL and
-  MariaDB/MySQL clients, with the headers that build psycopg2 and
-  mysqlclient, Redis, gettext, [tox][tox], [coverage][coverage].
-- **`ghcr.io/painless-software/debian-build-php`**: Debian's PHP with pcov,
-  SQLite and common extensions, [Composer][composer].
-- **`ghcr.io/painless-software/debian-build-node22`**, **`-node24`**,
-  **`-node26`**: [Node.js][node] of that major version with npm, from Node's
-  official image. npm neither audits during installs nor asks for funding.
+| `django` |  `php`   | `node22`<br>`node24`<br>`node26` | Included in every tag                                                                |
+|:--------:|:--------:|:--------:|--------------------------------------------------------------------------------------|
+|    ✓     |    ✓     |    ✓     | Git, build tools, Python with [uv][uv], [just][just], [prek][prek]                   |
+|          |    ✓     |          | Debian's PHP with pcov, [SQLite][sqlite] and common extensions, [Composer][composer] |
+|          |          |    ✓     | [Node.js][node] of that major version with npm, from Node's official image           |
+|    ✓     |          |          | [PostgreSQL][postgresql] client, with the headers that build psycopg2                |
+|    ✓     |          |          | [MariaDB][mariadb]/[MySQL][mysql] client, with the headers that build mysqlclient    |
+|    ✓     |          |          | [Redis][redis], [gettext][gettext], [tox][tox], [coverage][coverage]                 |
 
 ## Tags
 
-- **`bookworm`, `trixie`**, each also **`-slim`**, Debian's slim image, about
-  100 MB smaller (without documentation, man pages and translations).
-- **`-hooks`**: with the environments of the hooks in
-  [`hooks/pre-commit-config.yaml`](hooks/pre-commit-config.yaml), for lint
-  jobs. prek uses them for the revisions a project pins, and installs others.
-- **`-browser`**: with Playwright's Chromium, for browser tests.
-  `playwright install --with-deps --only-shell chromium` finds it, and other
-  tools, such as Lighthouse, at `$CHROME_PATH`. The Node.js images also have
-  [Lighthouse CI][lhci] (`lhci`).
+A tag is a Debian release, `bookworm` or `trixie`, followed by `-slim` and a
+variant if you like, e.g. `trixie-slim-hooks`.
+
+| `django` |  `php`   | `node22`<br>`node24`<br>`node26` | Added by the variant tags                                                       |
+|:--------:|:--------:|:--------:|---------------------------------------------------------------------------------|
+|    ✓     |    ✓     |    ✓     | `-hooks`: [common pre-commit hooks](hooks/pre-commit-config.yaml), preinstalled |
+|    ✓     |    ✓     |    ✓     | `-browser`: [Playwright][playwright]'s Chromium                                 |
+|          |          |    ✓     | `-browser`: [Lighthouse CI][lhci] (`lhci`)                                      |
+
+- `-slim`: built on Debian's slim image, without documentation, man pages
+  and translations.
+- `-hooks`: prek uses the preinstalled hooks if your project pins the same
+  revisions, and downloads any others.
+- `-browser`: `playwright install --with-deps --only-shell chromium` finds
+  the preinstalled Chromium, other tools find it at `$CHROME_PATH`.
+
+## Sizes
+
+The chart shows how much a CI job downloads for each image. It's updated
+after every build.
+
+- An image without `-hooks` or `-browser` is about 190 to 260 MB.
+- `-hooks` adds about 90 to 130 MB.
+- `-browser` adds about 200 to 230 MB.
+- `-slim` makes an image about 35 to 45 MB smaller.
+
+![Download sizes of the images in MB, by stack, Debian release and variant, -slim and not](https://raw.githubusercontent.com/painless-software/debian-build/sizes/sizes.svg)
 
 ## Development
 
@@ -44,10 +61,17 @@ tests/image.sh ghcr.io/painless-software/debian-build-django:trixie-slim-hooks
 
 [composer]: https://getcomposer.org/
 [coverage]: https://coverage.readthedocs.io/
+[gettext]: https://www.gnu.org/software/gettext/
 [just]: https://just.systems/
 [lhci]: https://github.com/GoogleChrome/lighthouse-ci
+[mariadb]: https://mariadb.org/
+[mysql]: https://www.mysql.com/
 [node]: https://nodejs.org/
+[playwright]: https://playwright.dev/
+[postgresql]: https://www.postgresql.org/
 [prek]: https://prek.j178.dev/
+[redis]: https://redis.io/
+[sqlite]: https://www.sqlite.org/
 [tox]: https://tox.wiki/
 [uv]: https://docs.astral.sh/uv/
 [zstd]: https://facebook.github.io/zstd/
