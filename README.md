@@ -1,8 +1,11 @@
 # debian-build
 
-Debian build images for CI jobs, with common tools preinstalled. They work
-out of the box on GitHub Actions, GitLab CI and locally, as any user. They
-are rebuilt daily, and compressed with [zstd][zstd] (Docker 23 or newer).
+Debian build images for CI jobs, with common tools preinstalled:
+
+- ready to use on GitHub Actions, GitLab CI and locally, under any user ID
+- rebuilt daily, so they carry Debian's latest updates
+- compressed with [zstd][zstd] for faster downloads (needs Docker 23 or
+  newer)
 
 ```sh
 docker pull ghcr.io/painless-software/debian-build-django:trixie-slim
@@ -10,7 +13,16 @@ docker pull ghcr.io/painless-software/debian-build-django:trixie-slim
 
 ## Images
 
-`ghcr.io/painless-software/debian-build-<stack>:<tag>`
+```text
+ghcr.io/painless-software/debian-build-<stack>:<release>
+ghcr.io/painless-software/debian-build-<stack>:<release>-<variant>
+ghcr.io/painless-software/debian-build-<stack>:<release>-slim
+ghcr.io/painless-software/debian-build-<stack>:<release>-slim-<variant>
+```
+
+## Stacks
+
+Each stack has the software for one kind of project.
 
 | `django` |  `php`   | `node22`<br>`node24`<br>`node26` | Included in every tag                                                                |
 |:--------:|:--------:|:--------:|--------------------------------------------------------------------------------------|
@@ -21,35 +33,46 @@ docker pull ghcr.io/painless-software/debian-build-django:trixie-slim
 |    ✓     |          |          | [MariaDB][mariadb]/[MySQL][mysql] client, with the headers that build mysqlclient    |
 |    ✓     |          |          | [Redis][redis], [gettext][gettext], [tox][tox], [coverage][coverage]                 |
 
-## Tags
+## Releases
 
-A tag is a Debian release, `bookworm` or `trixie`, followed by `-slim` and a
-variant if you like, e.g. `trixie-slim-hooks`.
+Each image is built on a Debian release, which also decides the versions of
+Python and PHP.
 
-| `django` |  `php`   | `node22`<br>`node24`<br>`node26` | Added by the variant tags                                                       |
+| Release    | Debian | Python | PHP | Description                                                   |
+|------------|:------:|:------:|:---:|---------------------------------------------------------------|
+| `bookworm` |   12   |  3.11  | 8.2 | [Oldstable][bookworm], with Long Term Support until June 2028 |
+| `trixie`   |   13   |  3.13  | 8.4 | [Stable][trixie], with Long Term Support until June 2030      |
+
+The `-slim` images build on Debian's [slim image][debian-slim], which leaves
+out documentation, man pages and translations.
+
+## Variants
+
+Each image also comes as a variant, with tools for one kind of job.
+
+| `django` |  `php`   | `node22`<br>`node24`<br>`node26` | Added by the variant                                                            |
 |:--------:|:--------:|:--------:|---------------------------------------------------------------------------------|
 |    ✓     |    ✓     |    ✓     | `-hooks`: [common pre-commit hooks](hooks/pre-commit-config.yaml), preinstalled |
 |    ✓     |    ✓     |    ✓     | `-browser`: [Playwright][playwright]'s Chromium                                 |
 |          |          |    ✓     | `-browser`: [Lighthouse CI][lhci] (`lhci`)                                      |
 
-- `-slim`: built on Debian's slim image, without documentation, man pages
-  and translations.
-- `-hooks`: prek uses the preinstalled hooks if your project pins the same
-  revisions, and downloads any others.
-- `-browser`: `playwright install --with-deps --only-shell chromium` finds
-  the preinstalled Chromium, other tools find it at `$CHROME_PATH`.
+- `-hooks`, for lint jobs: prek uses the preinstalled hooks if your project
+  pins the same revisions, and downloads any others.
+- `-browser`, for browser tests: `playwright install --with-deps --only-shell
+  chromium` finds the preinstalled Chromium, other tools find it at
+  `$CHROME_PATH`.
 
 ## Sizes
 
-The chart shows how much a CI job downloads for each image. It's updated
-after every build.
+The chart shows the current sizes of each image when downloaded (e.g. for
+CI).
+
+![Download sizes of the images in MB, by stack, Debian release and variant, -slim and not](https://raw.githubusercontent.com/painless-software/debian-build/sizes/sizes.svg)
 
 - An image without `-hooks` or `-browser` is about 190 to 260 MB.
 - `-hooks` adds about 90 to 130 MB.
 - `-browser` adds about 200 to 230 MB.
 - `-slim` makes an image about 35 to 45 MB smaller.
-
-![Download sizes of the images in MB, by stack, Debian release and variant, -slim and not](https://raw.githubusercontent.com/painless-software/debian-build/sizes/sizes.svg)
 
 ## Development
 
@@ -59,8 +82,10 @@ STACK=node24 DEBIAN=trixie-slim docker buildx bake --load
 tests/image.sh ghcr.io/painless-software/debian-build-django:trixie-slim-hooks
 ```
 
+[bookworm]: https://www.debian.org/releases/bookworm/
 [composer]: https://getcomposer.org/
 [coverage]: https://coverage.readthedocs.io/
+[debian-slim]: https://github.com/docker-library/docs/tree/master/debian#debiansuite-slim
 [gettext]: https://www.gnu.org/software/gettext/
 [just]: https://just.systems/
 [lhci]: https://github.com/GoogleChrome/lighthouse-ci
@@ -73,5 +98,6 @@ tests/image.sh ghcr.io/painless-software/debian-build-django:trixie-slim-hooks
 [redis]: https://redis.io/
 [sqlite]: https://www.sqlite.org/
 [tox]: https://tox.wiki/
+[trixie]: https://www.debian.org/releases/trixie/
 [uv]: https://docs.astral.sh/uv/
 [zstd]: https://facebook.github.io/zstd/
