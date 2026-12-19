@@ -63,3 +63,26 @@ jobs:
         source: .
         set: |
           *.output=type=image,push=true,compression=zstd,compression-level=19,force-compression=true
+
+  # The chart in the README, on a branch of its own so main gets no commits
+  sizes:
+    needs: build
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+    - uses: actions/checkout@v7.0.1
+    - name: Chart sizes
+      env:
+        OWNER: ${{ github.repository_owner }}
+      run: scripts/sizes.py "ghcr.io/${OWNER,,}" > "$RUNNER_TEMP/sizes.svg"
+    - name: Publish chart on branch sizes
+      run: |
+        git switch --orphan sizes
+        mv "$RUNNER_TEMP/sizes.svg" .
+        git add sizes.svg
+        git -c user.name='github-actions[bot]' \
+          -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+          commit -q -m 'Chart image sizes'
+        git push --force origin sizes
