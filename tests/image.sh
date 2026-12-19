@@ -15,6 +15,14 @@ if docker run --rm "$image" sh -c 'command -v node' >/dev/null; then
     'node --version && npm --version && npx --version'
 fi
 
+if docker run --rm "$image" sh -c 'command -v mysql_config' >/dev/null; then
+  echo "Database drivers built from source, as a user with no account"
+  docker run --rm --user 12345:0 --env HOME=/tmp "$image" sh -c '
+    uv run --quiet --no-project --no-binary-package mysqlclient \
+      --no-binary-package psycopg2 --with mysqlclient --with psycopg2 \
+      python -c "import MySQLdb, psycopg2; print(\"ok\")"'
+fi
+
 # The hooks on tests/project, whose files they all accept
 # shellcheck disable=SC2016
 hooks='cp -r /project /tmp/project \

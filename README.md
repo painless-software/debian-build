@@ -13,8 +13,9 @@ docker pull ghcr.io/painless-software/debian-build-django:trixie-slim
 All images have Git, build tools, Python with [uv][uv], [just][just] and
 [prek][prek].
 
-- **`ghcr.io/painless-software/debian-build-django`**: PostgreSQL client,
-  Redis, gettext, [tox][tox], [coverage][coverage].
+- **`ghcr.io/painless-software/debian-build-django`**: PostgreSQL and
+  MariaDB/MySQL clients, with the headers that build psycopg2 and
+  mysqlclient, Redis, gettext, [tox][tox], [coverage][coverage].
 - **`ghcr.io/painless-software/debian-build-php`**: Debian's PHP with pcov,
   SQLite and common extensions, [Composer][composer].
 - **`ghcr.io/painless-software/debian-build-node22`**, **`-node24`**,

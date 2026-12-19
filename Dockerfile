@@ -32,9 +32,12 @@ FROM base AS django
 
 RUN apt-get update -qq \
  && apt-get install -y -qq --no-install-recommends \
+  default-libmysqlclient-dev \
+  default-mysql-client \
   gettext \
   libatomic1 \
   libpq-dev \
+  pkg-config \
   postgresql-client \
   redis-server \
   redis-tools \
