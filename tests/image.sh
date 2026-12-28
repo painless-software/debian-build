@@ -24,6 +24,17 @@ if docker run --rm "$image" sh -c 'command -v cargo' >/dev/null; then
     && cargo clippy --quiet -- --deny warnings && cargo llvm-cov --quiet'
 fi
 
+if docker run --rm "$image" sh -c 'command -v go' >/dev/null; then
+  echo "Go and its tools on a new module, as a user with no account"
+  docker run --rm --user 12345:0 --env HOME=/tmp "$image" sh -c '
+    go version && govulncheck -version \
+    && mkdir /tmp/sample && cd /tmp/sample \
+    && go mod init example.com/sample 2>/dev/null \
+    && printf "package sample\n\nimport \"github.com/google/uuid\"\n\nvar ID = uuid.NewString\n" > sample.go \
+    && go mod tidy && test -z "$(gofmt -l .)" \
+    && golangci-lint run && go test -cover ./...'
+fi
+
 if docker run --rm "$image" sh -c 'command -v mysql_config' >/dev/null; then
   echo "Database drivers built from source, as a user with no account"
   docker run --rm --user 12345:0 --env HOME=/tmp "$image" sh -c '
