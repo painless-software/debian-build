@@ -1,5 +1,5 @@
-# Build images: a stack (django, php, node) and its variants (hooks, browser),
-# built together by docker-bake.hcl
+# Build images: a stack (django, php, node, rust) and its variants (hooks,
+# browser), built together by docker-bake.hcl
 ARG DEBIAN_TAG=trixie
 ARG NODE=24
 ARG STACK=django
@@ -75,6 +75,39 @@ RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
 # Silent during installs: CI jobs run `npm audit` on their own
 ENV npm_config_audit=false \
     npm_config_fund=false
+
+# Rust from its official image, with the tools its CI jobs need, from their
+# projects' releases; prepared here, as changing files in the image doubles them
+FROM base AS rustup
+
+COPY --from=rust:slim /usr/local/rustup /usr/local/rustup
+COPY --from=rust:slim /usr/local/cargo /usr/local/cargo
+ENV RUSTUP_HOME=/usr/local/rustup \
+    CARGO_HOME=/usr/local/cargo \
+    PATH=/usr/local/cargo/bin:$PATH
+RUN rustup component add clippy llvm-tools rustfmt
+# llvm-tools brings a second copy of the compiler's LLVM, 200 MB
+RUN cd "$RUSTUP_HOME"/toolchains/*/lib \
+ && for copy in rustlib/*/lib/libLLVM.so.*; do \
+  cmp "$copy" "${copy##*/}" && ln -sfr "${copy##*/}" "$copy"; done
+RUN arch=$(uname -m)-unknown-linux-musl \
+ && deny=$(cargo info --quiet cargo-deny | sed -n 's/^version: \([^ ]*\).*/\1/p') \
+ && curl -fsSL "https://github.com/EmbarkStudios/cargo-deny/releases/download/$deny/cargo-deny-$deny-$arch.tar.gz" \
+  | tar -xzo -C "$CARGO_HOME/bin" --strip-components=1 --wildcards '*/cargo-deny' \
+ && curl -fsSL "https://github.com/taiki-e/cargo-llvm-cov/releases/latest/download/cargo-llvm-cov-$arch.tar.gz" \
+  | tar -xzo -C "$CARGO_HOME/bin" cargo-llvm-cov \
+ && rm -rf "$CARGO_HOME"/registry "$CARGO_HOME"/.*cache* "$RUSTUP_HOME"/downloads/* "$RUSTUP_HOME"/tmp/* \
+ && chmod -R a+w "$RUSTUP_HOME" "$CARGO_HOME"
+
+FROM base AS rust
+
+COPY --from=rustup /usr/local/rustup /usr/local/rustup
+COPY --from=rustup /usr/local/cargo /usr/local/cargo
+ENV RUSTUP_HOME=/usr/local/rustup \
+    CARGO_HOME=/usr/local/cargo \
+    PATH=/usr/local/cargo/bin:$PATH
+# The folders themselves, whose permissions COPY doesn't keep
+RUN chmod a+w "$RUSTUP_HOME" "$CARGO_HOME"
 
 # For any user in group 0 and any HOME; without download caches, Go, which
 # built hooks don't need, and Node.js's C headers

@@ -24,14 +24,15 @@ ghcr.io/painless-software/debian-build-<stack>:<release>-slim-<variant>
 
 Each stack has the software for one kind of project.
 
-| `django` |  `php`   | `node22`<br>`node24`<br>`node26` | Included in every tag                                                                |
-|:--------:|:--------:|:--------:|--------------------------------------------------------------------------------------|
-|    ✓     |    ✓     |    ✓     | Git, build tools, Python with [uv][uv], [just][just], [prek][prek]                   |
-|          |    ✓     |          | Debian's PHP with pcov, [SQLite][sqlite] and common extensions, [Composer][composer] |
-|          |          |    ✓     | [Node.js][node] of that major version with npm, from Node's official image           |
-|    ✓     |          |          | [PostgreSQL][postgresql] client, with the headers that build psycopg2                |
-|    ✓     |          |          | [MariaDB][mariadb]/[MySQL][mysql] client, with the headers that build mysqlclient    |
-|    ✓     |          |          | [Redis][redis], [gettext][gettext], [tox][tox], [coverage][coverage]                 |
+| `django` | `php` | `node22`<br>`node24`<br>`node26` | `rust` | Included in every tag                                                                                             |
+|:--------:|:-----:|:--------------------------------:|:------:|-------------------------------------------------------------------------------------------------------------------|
+|    ✓     |   ✓   |                ✓                 |   ✓    | Git, build tools, Python with [uv][uv], [just][just], [prek][prek]                                                |
+|          |   ✓   |                                  |        | Debian's PHP with pcov, [SQLite][sqlite] and common extensions, [Composer][composer]                              |
+|          |       |                ✓                 |        | [Node.js][node] of that major version with npm, from Node's official image                                        |
+|          |       |                                  |   ✓    | [Rust][rust], the latest stable, with Clippy, rustfmt, [cargo-deny][cargo-deny], [cargo-llvm-cov][cargo-llvm-cov] |
+|    ✓     |       |                                  |        | [PostgreSQL][postgresql] client, with the headers that build psycopg2                                             |
+|    ✓     |       |                                  |        | [MariaDB][mariadb]/[MySQL][mysql] client, with the headers that build mysqlclient                                 |
+|    ✓     |       |                                  |        | [Redis][redis], [gettext][gettext], [tox][tox], [coverage][coverage]                                              |
 
 ## Releases
 
@@ -50,11 +51,11 @@ out documentation, man pages and translations.
 
 Each image also comes as a variant, with tools for one kind of job.
 
-| Variant    | `django` |  `php`   | `node22`<br>`node24`<br>`node26` | Additionally installed software                                                                                                  |
-|------------|:--------:|:--------:|:--------:|----------------------------------------------------------------------------------------------------------------------------------|
-| `hooks`    |    ✓     |    ✓     |    ✓     | [Common pre-commit hooks](hooks/pre-commit-config.yaml) for lint jobs; prek uses them where your project pins the same revisions |
-| `browser`  |    ✓     |    ✓     |    ✓     | [Playwright][playwright]'s Chromium for browser tests; `playwright install` finds it, other tools at `$CHROME_PATH`              |
-| `browser`  |          |          |    ✓     | [Lighthouse CI][lhci] (`lhci`)                                                                                                   |
+| Variant   | `django` | `php` | `node22`<br>`node24`<br>`node26` | `rust` | Additionally installed software                                                                                                  |
+|-----------|:--------:|:-----:|:--------------------------------:|:------:|----------------------------------------------------------------------------------------------------------------------------------|
+| `hooks`   |    ✓     |   ✓   |                ✓                 |   ✓    | [Common pre-commit hooks](hooks/pre-commit-config.yaml) for lint jobs; prek uses them where your project pins the same revisions |
+| `browser` |    ✓     |   ✓   |                ✓                 |   ✓    | [Playwright][playwright]'s Chromium for browser tests; `playwright install` finds it, other tools at `$CHROME_PATH`              |
+| `browser` |          |       |                ✓                 |        | [Lighthouse CI][lhci] (`lhci`)                                                                                                   |
 
 ## Sizes
 
@@ -63,7 +64,8 @@ CI runner.
 
 ![Download sizes of the images in MB, by stack, Debian release and variant, -slim and not](https://raw.githubusercontent.com/painless-software/debian-build/sizes/sizes.svg)
 
-An image without a variant is about 220 to 260 MB. From there:
+An image without a variant is about 220 to 260 MB, with Rust about 390 MB.
+From there:
 
 - `-slim` makes an image about 35 to 45 MB smaller.
 - `-hooks` adds about 90 to 130 MB.
@@ -78,6 +80,8 @@ tests/image.sh ghcr.io/painless-software/debian-build-django:trixie-slim-hooks
 ```
 
 [bookworm]: https://www.debian.org/releases/bookworm/
+[cargo-deny]: https://embarkstudios.github.io/cargo-deny/
+[cargo-llvm-cov]: https://github.com/taiki-e/cargo-llvm-cov
 [composer]: https://getcomposer.org/
 [coverage]: https://coverage.readthedocs.io/
 [debian-slim]: https://github.com/docker-library/docs/tree/master/debian#debiansuite-slim
@@ -91,6 +95,7 @@ tests/image.sh ghcr.io/painless-software/debian-build-django:trixie-slim-hooks
 [postgresql]: https://www.postgresql.org/
 [prek]: https://prek.j178.dev/
 [redis]: https://redis.io/
+[rust]: https://www.rust-lang.org/
 [sqlite]: https://www.sqlite.org/
 [tox]: https://tox.wiki/
 [trixie]: https://www.debian.org/releases/trixie/
