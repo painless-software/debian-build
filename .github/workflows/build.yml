@@ -25,6 +25,7 @@ jobs:
         - node24
         - node26
         - rust
+        - go
         debian:
         - bookworm
         - bookworm-slim

@@ -1,4 +1,4 @@
-# Build images: a stack (django, php, node, rust) and its variants (hooks,
+# Build images: a stack (django, php, node, rust, go) and its variants (hooks,
 # browser), built together by docker-bake.hcl
 ARG DEBIAN_TAG=trixie
 ARG NODE=24
@@ -109,6 +109,22 @@ ENV RUSTUP_HOME=/usr/local/rustup \
 # The folders themselves, whose permissions COPY doesn't keep
 RUN chmod a+w "$RUSTUP_HOME" "$CARGO_HOME"
 
+# Go from its official image, with the tools its CI jobs need; modules and
+# toolchains that projects ask for go to GOPATH, which any user can write to
+FROM base AS go
+
+COPY --from=golang:latest /usr/local/go /usr/local/go
+ENV GOPATH=/go \
+    PATH=/go/bin:/usr/local/go/bin:$PATH
+RUN arch=$(dpkg --print-architecture) \
+ && lint=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/golangci/golangci-lint/releases/latest) \
+ && lint=${lint##*/v} \
+ && curl -fsSL "https://github.com/golangci/golangci-lint/releases/download/v$lint/golangci-lint-$lint-linux-$arch.tar.gz" \
+  | tar -xzo -C /usr/local/bin --strip-components=1 --wildcards '*/golangci-lint' \
+ && GOBIN=/usr/local/bin go install golang.org/x/vuln/cmd/govulncheck@latest \
+ && rm -rf "$GOPATH" /root/.cache \
+ && mkdir -m 1777 "$GOPATH"
+
 # For any user in group 0 and any HOME; without download caches, Go, which
 # built hooks don't need, and Node.js's C headers
 FROM ${STACK} AS hooks
@@ -119,8 +135,8 @@ RUN cd /usr/local/share/debian-build \
  && git init -q \
  && prek autoupdate \
  && prek install-hooks \
- && rm -rf .git /root/.cache /root/.npm /root/go "$PREK_HOME/cache" \
-  "$PREK_HOME/scratch" "$PREK_HOME/prek.log" "$PREK_HOME/tools/go" \
+ && rm -rf .git /root/.cache /root/.npm /root/go "${GOPATH:-/root/go}/pkg" \
+  "$PREK_HOME/cache" "$PREK_HOME/scratch" "$PREK_HOME/prek.log" "$PREK_HOME/tools/go" \
   "$PREK_HOME"/tools/node/*/include \
  && chgrp -R 0 "$PREK_HOME" \
  && chmod -R g=u "$PREK_HOME"
