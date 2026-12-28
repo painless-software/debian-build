@@ -17,7 +17,7 @@ import sys
 import urllib.request
 from html import escape
 
-STACKS = ['django', 'php', 'node22', 'node24', 'node26', 'rust', 'go']
+STACKS = ['django', 'php', 'node22', 'node24', 'node26', 'go', 'rust']
 RELEASES = ['bookworm', 'trixie']
 VARIANTS = ['', '-hooks', '-browser']
 MANIFESTS = ','.join([

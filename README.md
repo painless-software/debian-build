@@ -24,16 +24,16 @@ ghcr.io/painless-software/debian-build-<stack>:<release>-slim-<variant>
 
 Each stack has the software for one kind of project.
 
-| `django` | `php` | `node22`<br>`node24`<br>`node26` | `rust` | `go` | Included in every tag                                                                                             |
-|:--------:|:-----:|:--------------------------------:|:------:|:----:|-------------------------------------------------------------------------------------------------------------------|
-|    ✓     |   ✓   |                ✓                 |   ✓    |  ✓   | Git, build tools, Python with [uv][uv], [just][just], [prek][prek]                                                |
-|          |   ✓   |                                  |        |      | Debian's PHP with pcov, [SQLite][sqlite] and common extensions, [Composer][composer]                              |
-|          |       |                ✓                 |        |      | [Node.js][node] of that major version with npm, from Node's official image                                        |
-|          |       |                                  |   ✓    |      | [Rust][rust], the latest stable, with Clippy, rustfmt, [cargo-deny][cargo-deny], [cargo-llvm-cov][cargo-llvm-cov] |
-|          |       |                                  |        |  ✓   | [Go][go], the latest stable, with [golangci-lint][golangci-lint], [govulncheck][govulncheck]                      |
-|    ✓     |       |                                  |        |      | [PostgreSQL][postgresql] client, with the headers that build psycopg2                                             |
-|    ✓     |       |                                  |        |      | [MariaDB][mariadb]/[MySQL][mysql] client, with the headers that build mysqlclient                                 |
-|    ✓     |       |                                  |        |      | [Redis][redis], [gettext][gettext], [tox][tox], [coverage][coverage]                                              |
+| `django` | `php` | `node22`<br>`node24`<br>`node26` | `go` | `rust` | Included in every tag                                                                                             |
+|:--------:|:-----:|:--------------------------------:|:----:|:------:|-------------------------------------------------------------------------------------------------------------------|
+|    ✓     |   ✓   |                ✓                 |  ✓   |   ✓    | Git, build tools, Python with [uv][uv], [just][just], [prek][prek]                                                |
+|          |   ✓   |                                  |      |        | Debian's PHP with pcov, [SQLite][sqlite] and common extensions, [Composer][composer]                              |
+|          |       |                ✓                 |      |        | [Node.js][node] of that major version with npm, from Node's official image                                        |
+|          |       |                                  |  ✓   |        | [Go][go], the latest stable, with [golangci-lint][golangci-lint], [govulncheck][govulncheck]                      |
+|          |       |                                  |      |   ✓    | [Rust][rust], the latest stable, with Clippy, rustfmt, [cargo-deny][cargo-deny], [cargo-llvm-cov][cargo-llvm-cov] |
+|    ✓     |       |                                  |      |        | [PostgreSQL][postgresql] client, with the headers that build psycopg2                                             |
+|    ✓     |       |                                  |      |        | [MariaDB][mariadb]/[MySQL][mysql] client, with the headers that build mysqlclient                                 |
+|    ✓     |       |                                  |      |        | [Redis][redis], [gettext][gettext], [tox][tox], [coverage][coverage]                                              |
 
 ## Releases
 
@@ -52,11 +52,11 @@ out documentation, man pages and translations.
 
 Each image also comes as a variant, with tools for one kind of job.
 
-| Variant   | `django` | `php` | `node22`<br>`node24`<br>`node26` | `rust` | `go` | Additionally installed software                                                                                                  |
-|-----------|:--------:|:-----:|:--------------------------------:|:------:|:----:|----------------------------------------------------------------------------------------------------------------------------------|
-| `hooks`   |    ✓     |   ✓   |                ✓                 |   ✓    |  ✓   | [Common pre-commit hooks](hooks/pre-commit-config.yaml) for lint jobs; prek uses them where your project pins the same revisions |
-| `browser` |    ✓     |   ✓   |                ✓                 |   ✓    |  ✓   | [Playwright][playwright]'s Chromium for browser tests; `playwright install` finds it, other tools at `$CHROME_PATH`              |
-| `browser` |          |       |                ✓                 |        |      | [Lighthouse CI][lhci] (`lhci`)                                                                                                   |
+| Variant   | `django` | `php` | `node22`<br>`node24`<br>`node26` | `go` | `rust` | Additionally installed software                                                                                                  |
+|-----------|:--------:|:-----:|:--------------------------------:|:----:|:------:|----------------------------------------------------------------------------------------------------------------------------------|
+| `hooks`   |    ✓     |   ✓   |                ✓                 |  ✓   |   ✓    | [Common pre-commit hooks](hooks/pre-commit-config.yaml) for lint jobs; prek uses them where your project pins the same revisions |
+| `browser` |    ✓     |   ✓   |                ✓                 |  ✓   |   ✓    | [Playwright][playwright]'s Chromium for browser tests; `playwright install` finds it, other tools at `$CHROME_PATH`              |
+| `browser` |          |       |                ✓                 |      |        | [Lighthouse CI][lhci] (`lhci`)                                                                                                   |
 
 ## Sizes
 

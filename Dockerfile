@@ -1,4 +1,4 @@
-# Build images: a stack (django, php, node, rust, go) and its variants (hooks,
+# Build images: a stack (django, php, node, go, rust) and its variants (hooks,
 # browser), built together by docker-bake.hcl
 ARG DEBIAN_TAG=trixie
 ARG NODE=24
