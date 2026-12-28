@@ -15,6 +15,15 @@ if docker run --rm "$image" sh -c 'command -v node' >/dev/null; then
     'node --version && npm --version && npx --version'
 fi
 
+if docker run --rm "$image" sh -c 'command -v cargo' >/dev/null; then
+  echo "Rust and its tools on a new project, as a user with no account"
+  docker run --rm --user 12345:0 --env HOME=/tmp "$image" sh -c '
+    cargo --version && cargo deny --version \
+    && cargo new --quiet --lib /tmp/sample && cd /tmp/sample \
+    && cargo add --quiet cfg-if && cargo fmt --check \
+    && cargo clippy --quiet -- --deny warnings && cargo llvm-cov --quiet'
+fi
+
 if docker run --rm "$image" sh -c 'command -v mysql_config' >/dev/null; then
   echo "Database drivers built from source, as a user with no account"
   docker run --rm --user 12345:0 --env HOME=/tmp "$image" sh -c '
