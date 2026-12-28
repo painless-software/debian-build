@@ -30,9 +30,10 @@ if docker run --rm "$image" sh -c 'command -v go' >/dev/null; then
     go version && govulncheck -version \
     && mkdir /tmp/sample && cd /tmp/sample \
     && go mod init example.com/sample 2>/dev/null \
-    && printf "package sample\n\nimport \"github.com/google/uuid\"\n\nvar ID = uuid.NewString\n" > sample.go \
+    && printf "package sample\n\nimport \"github.com/google/uuid\"\n\nfunc ID() string { return uuid.NewString() }\n" > sample.go \
+    && printf "package sample\n\nimport \"testing\"\n\nfunc TestID(t *testing.T) {\n\tif ID() == \"\" {\n\t\tt.Fail()\n\t}\n}\n" > sample_test.go \
     && go mod tidy && test -z "$(gofmt -l .)" \
-    && golangci-lint run && go test -cover ./...'
+    && golangci-lint run && go test -cover ./... | grep "coverage: 100.0%"'
 fi
 
 if docker run --rm "$image" sh -c 'command -v mysql_config' >/dev/null; then
